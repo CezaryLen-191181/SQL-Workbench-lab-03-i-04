@@ -47,3 +47,44 @@ select * from CLIENT where TAX_IDENTIFIER is null;
 
 select SHORT_NAME from CLIENT where FULL_NAME like 'K%' or '%ski'
 order by SHORT_NAME desc;
+
+-- ~~~~~~~~~~~~~~ LAB 06 ~~~~~~~~~~~~~~~~
+
+create table DEPARTMENT as select * from company_2025.DEPARTMENT; 
+create table JOB_POSITION as select * from company_2025.JOB_POSITION; 
+
+-- zadanie 6.1
+
+select avg(pensja) from EMPLOYEE;
+
+select avg(pensja), count(*), JOB_POSITION_ID from EMPLOYEE group by JOB_POSITION_ID;
+
+select avg(year(current_date()) - year(BIRTH_DATE)) , DEPARTMENT_ID from EMPLOYEE group by DEPARTMENT_ID;
+
+-- zadanie 6.2
+
+select sum(pensja) as `suma`, DEPARTMENT_ID from EMPLOYEE group by DEPARTMENT_ID order by `suma` desc;
+
+select avg(pensja), count(*), JOB_POSITION_ID from EMPLOYEE 
+group by JOB_POSITION_ID having count(*) >=3 and avg(pensja) > 3000; 
+
+select count(distinct pensja) as `rozne`, DEPARTMENT_ID from EMPLOYEE group by DEPARTMENT_ID
+order by rozne asc;
+
+-- zadanie 6.3
+
+select DEPARTMENT_NAME, count(*) from DEPARTMENT natural join EMPLOYEE 
+group by DEPARTMENT_NAME;
+
+select DEPARTMENT_NAME, group_concat(FIRST_NAME,' ', LAST_NAME) from DEPARTMENT 
+natural join EMPLOYEE group by DEPARTMENT_NAME;
+
+-- zadanie 6.4
+
+select LAST_NAME, POSITION_NAME from EMPLOYEE natural join JOB_POSITION 
+where year(BIRTH_DATE) between 1989 and 2000;
+
+select FIRST_NAME, LAST_NAME from EMPLOYEE natural join JOB_POSITION where POSITION_NAME = 'Magazynier'
+order by BIRTH_DATE desc limit 5;
+
+select concat(c1.SHORT_NAME, ' ' ,c2.SHORT_NAME) from CLIENT c1 join CLIENT c2 on c1.CLIENT_ID = c2.CLIENT_ID - 5;
