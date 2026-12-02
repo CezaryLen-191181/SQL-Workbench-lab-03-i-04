@@ -87,4 +87,18 @@ where year(BIRTH_DATE) between 1989 and 2000;
 select FIRST_NAME, LAST_NAME from EMPLOYEE natural join JOB_POSITION where POSITION_NAME = 'Magazynier'
 order by BIRTH_DATE desc limit 5;
 
-select concat(c1.SHORT_NAME, ' ' ,c2.SHORT_NAME) from CLIENT c1 join CLIENT c2 on c1.CLIENT_ID = c2.CLIENT_ID - 5;
+select concat(c1.CLIENT_ID, ' ', c1.SHORT_NAME, ' - ' ,c2.SHORT_NAME , ' ', c2.CLIENT_ID) 
+from CLIENT c1 join CLIENT c2 on c1.CLIENT_ID +5 = c2.CLIENT_ID;
+
+-- zadanie 6.5
+
+select jp.POSITION_NAME, CONCAT(c1.FIRST_NAME, ' ', c1.LAST_NAME, ' - ', c1.BIRTH_DATE) 
+as najstarsza_osoba, d1.DEPARTMENT_NAME as departament_najstarszej,
+CONCAT(c2.FIRST_NAME, ' ', c2.LAST_NAME, ' - ', c2.BIRTH_DATE) as najmłodsza_osoba,
+d2.DEPARTMENT_NAME as departament_najmłodszej
+from EMPLOYEE c1 join EMPLOYEE c2 on c1.JOB_POSITION_ID = c2.JOB_POSITION_ID join JOB_POSITION jp
+on jp.JOB_POSITION_ID = c1.JOB_POSITION_ID join DEPARTMENT d1 on c1.DEPARTMENT_ID = d1.DEPARTMENT_ID
+join DEPARTMENT d2 on c2.DEPARTMENT_ID = d2.DEPARTMENT_ID 
+where c1.BIRTH_DATE = (select min(min.BIRTH_DATE) from EMPLOYEE min where min.JOB_POSITION_ID = c1.JOB_POSITION_ID)
+and c2.BIRTH_DATE = (select max(max.BIRTH_DATE) from EMPLOYEE max where max.JOB_POSITION_ID = c2.JOB_POSITION_ID)
+order by POSITION_NAME;
