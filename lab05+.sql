@@ -1,3 +1,6 @@
+-- ~~~~~~~~~~~~~~ LAB 05 ~~~~~~~~~~~~~~~~
+
+
 -- zadanie 5.1
 
 create table CLIENT as select * from company_2025.CLIENT; 
@@ -92,13 +95,35 @@ from CLIENT c1 join CLIENT c2 on c1.CLIENT_ID +5 = c2.CLIENT_ID;
 
 -- zadanie 6.5
 
-select jp.POSITION_NAME, CONCAT(c1.FIRST_NAME, ' ', c1.LAST_NAME, ' - ', c1.BIRTH_DATE) 
-as najstarsza_osoba, d1.DEPARTMENT_NAME as departament_najstarszej,
-CONCAT(c2.FIRST_NAME, ' ', c2.LAST_NAME, ' - ', c2.BIRTH_DATE) as najmłodsza_osoba,
-d2.DEPARTMENT_NAME as departament_najmłodszej
-from EMPLOYEE c1 join EMPLOYEE c2 on c1.JOB_POSITION_ID = c2.JOB_POSITION_ID join JOB_POSITION jp
-on jp.JOB_POSITION_ID = c1.JOB_POSITION_ID join DEPARTMENT d1 on c1.DEPARTMENT_ID = d1.DEPARTMENT_ID
+select POSITION_NAME from JOB_POSITION;
+
+select jp.POSITION_NAME, CONCAT(c1.FIRST_NAME, ' ', c1.LAST_NAME, ' - ', c1.BIRTH_DATE), d1.DEPARTMENT_NAME,
+CONCAT(c2.FIRST_NAME, ' ', c2.LAST_NAME, ' - ', c2.BIRTH_DATE), d2.DEPARTMENT_NAME
+from EMPLOYEE c1 join EMPLOYEE c2 on c1.JOB_POSITION_ID = c2.JOB_POSITION_ID 
+join JOB_POSITION jp on jp.JOB_POSITION_ID = c1.JOB_POSITION_ID 
+join DEPARTMENT d1 on c1.DEPARTMENT_ID = d1.DEPARTMENT_ID
 join DEPARTMENT d2 on c2.DEPARTMENT_ID = d2.DEPARTMENT_ID 
 where c1.BIRTH_DATE = (select min(min.BIRTH_DATE) from EMPLOYEE min where min.JOB_POSITION_ID = c1.JOB_POSITION_ID)
 and c2.BIRTH_DATE = (select max(max.BIRTH_DATE) from EMPLOYEE max where max.JOB_POSITION_ID = c2.JOB_POSITION_ID)
 order by POSITION_NAME;
+
+-- ~~~~~~~~~~~~~~ LAB 07 ~~~~~~~~~~~~~~~~
+
+create table INVENTORY as select * from company_2025.INVENTORY;
+create table UOM as select * from company_2025.UNIT_OF_MEASUREMENT;
+create table ORDER_POSITION as select * from company_2025.ORDER_POSITION;
+create table PRODUCT as select * from company_2025.PRODUCT;
+
+-- zadanie 7.1
+
+select c.* from CLIENT c left join `ORDER` o on c.CLIENT_ID = o.CLIENT_ID where o.ORDER_ID IS NULL;
+select * from CLIENT where CLIENT_ID not in
+(select CLIENT_ID from `ORDER`); 
+
+select u.UNIT_NAME from INVENTORY i right join UOM u on i.UNIT_ID = u.UNIT_ID where i.UNIT_ID is null;
+
+select ROUND(avg(SELL_PRICE - PURCHASE_PRICE),2) as roznica, PRODUCT_NAME from PRODUCT natural join ORDER_POSITION 
+group by PRODUCT_ID, PRODUCT_NAME order by roznica desc;
+
+-- zadanie 7.2
+select distinct(DEPARTMENT_NAME) from DEPARTMENT natural join EMPLOYEE where EMPLOYEE_NAME in (select EMPLOYEE_ID from `ORDER`);
